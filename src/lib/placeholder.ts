@@ -21,13 +21,21 @@ export const STOCK = {
   audience: asset('interior.jpg'), // Dubai Mall interior with visitors
   paths: asset('atrium2.jpg'), // Grand Atrium
 
+  // high-resolution interior set — varied angles, 3200px (Wikimedia, see CREDITS.md)
+  atriumDome: asset('atrium-dome.jpg'), // the circular domed skylight, looking up
+  concourse: asset('concourse.jpg'), // the tall central concourse / galleries
+  fashionAvenueLV: asset('fashion-avenue-lv.jpg'), // marble Louis Vuitton corridor
+  fashionAvenuePrada: asset('fashion-avenue-prada.jpg'), // Prada + LV gold archway
+  waterfallAtrium: asset('waterfall-atrium.jpg'), // the Waterfall feature, wide
+  dinoAtrium: asset('dino-atrium.jpg'), // Dubai Dino under the Arabic-arched dome
+
   // attraction cards
   aquarium: asset('aquarium-tunnel.jpg'),
   fountain: asset('fountain1.jpg'),
   rink: asset('rink.jpg'),
   vr: asset('waterfalls.jpg'),
   cinema: asset('interior.jpg'),
-  dino: asset('dino.jpg'),
+  dino: asset('dino-atrium.jpg'), // upgraded to the higher-res domed-atrium shot
 
   // platform / events moments
   platformLaunch: asset('atrium.jpg'),

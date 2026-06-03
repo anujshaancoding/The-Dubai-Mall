@@ -39,6 +39,26 @@ export interface Tenant {
   note?: string
 }
 
+/**
+ * BrandProfile — the per-maison "investment case" shown in the drop-in brand
+ * deck on the Luxury section. Frames each tenant (across categories) as an
+ * investment that returns. All figures are ILLUSTRATIVE / modelled for this
+ * prototype (real per-store financials are not public).
+ */
+export interface BrandProfile {
+  /** Category of investment — e.g. 'Jewellery & Watches', 'Couture · Beauty'. */
+  category: string
+  /** When the tenant came to the property (illustrative). */
+  since: string
+  /** What was invested — store format / footprint (illustrative). */
+  investment: string
+  blurb: string
+  /** Headline figures (Est. revenue, margin, payback, basket…). */
+  metrics: { label: string; value: string }[]
+  /** One-line profit takeaway, highlighted. */
+  profitNote: string
+}
+
 export interface DiningVenue {
   id: string
   name: string
@@ -200,7 +220,19 @@ export interface PropertyContent {
   why: { headline: string; lede: string; stats: Stat[]; reach: string[] }
   geo: Geo
   retail: { headline: string; lede: string; tenants: Tenant[]; growth: Stat[]; cta: CommercialId }
-  luxury: { headline: string; lede: string; positioning: string; brands: string[]; cta: CommercialId }
+  luxury: {
+    headline: string
+    lede: string
+    positioning: string
+    brands: string[]
+    /** Per-brand investment case (drop-in deck), keyed by the brand string. */
+    brandProfiles?: Record<string, BrandProfile>
+    /** Optional luxury-specific proof figures (the leasing pitch). */
+    stats?: Stat[]
+    /** Fashion-Avenue image set for the in-section gallery / lightbox. */
+    gallery?: MediaAsset[]
+    cta: CommercialId
+  }
   dining: { headline: string; lede: string; venues: DiningVenue[]; stat?: Stat; cta: CommercialId }
   attractions: { headline: string; lede: string; items: Attraction[]; cta: CommercialId }
   events: {

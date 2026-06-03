@@ -170,3 +170,123 @@ export function playDing(): void {
     osc.stop(now + tail + 0.05)
   }
 }
+
+/* ── Ambient music ─────────────────────────────────────────────────────────
+ * A cosy, warm bed for the gallery slideshow: a soft sustained pad UNDER a
+ * gentle music-box arpeggio that traces a comforting progression
+ * (Cmaj7 → Am7 → Fmaj7 → G). Fully synthesized — no audio file, no licensing,
+ * nothing to buffer — at a very light volume with a smooth fade in/out. To use a
+ * licensed loop instead, swap start/stopAmbient for a buffer source. */
+type Ambient = {
+  master: GainNode
+  filter: BiquadFilterNode
+  pad: { osc: OscillatorNode; osc2: OscillatorNode }[]
+  chordTimer: number
+  arpTimer: number
+}
+let ambient: Ambient | null = null
+let chordIdx = 0
+let arpIdx = 0
+
+// Each step: 4 pad voices (low/mid, Hz) + 4 arp notes (high, the melody).
+const PROG = [
+  { pad: [130.81, 164.81, 196.0, 246.94], arp: [523.25, 659.25, 783.99, 987.77] }, // Cmaj7
+  { pad: [110.0, 130.81, 164.81, 196.0], arp: [523.25, 659.25, 880.0, 783.99] }, //  Am7
+  { pad: [87.31, 110.0, 130.81, 164.81], arp: [523.25, 698.46, 880.0, 659.25] }, //  Fmaj7
+  { pad: [98.0, 123.47, 146.83, 164.81], arp: [587.33, 783.99, 987.77, 659.25] }, //  G
+]
+
+/** Start the gallery ambient music (idempotent). Call from a user gesture. */
+export function startAmbient(): void {
+  const c = getCtx()
+  if (!c || ambient) return
+  if (c.state === 'suspended') c.resume().catch(() => {})
+  const now = c.currentTime
+  chordIdx = 0
+  arpIdx = 0
+
+  const master = c.createGain()
+  master.gain.setValueAtTime(0.0001, now)
+  master.gain.linearRampToValueAtTime(0.06, now + 2.6) // very light volume
+
+  const filter = c.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 1700
+  filter.Q.value = 0.2
+  filter.connect(master)
+  master.connect(c.destination)
+
+  // soft sustained pad
+  const padBus = c.createGain()
+  padBus.gain.value = 0.42
+  padBus.connect(filter)
+  const pad = PROG[0].pad.map((f) => {
+    const osc = c.createOscillator()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(f, now)
+    const osc2 = c.createOscillator()
+    osc2.type = 'triangle'
+    osc2.frequency.setValueAtTime(f, now)
+    osc2.detune.setValueAtTime(6, now)
+    const g = c.createGain()
+    g.gain.value = 0.12
+    osc.connect(g)
+    osc2.connect(g)
+    g.connect(padBus)
+    osc.start(now)
+    osc2.start(now)
+    return { osc, osc2 }
+  })
+
+  // chord changes — ramp the pad voices to the next voicing
+  const chordTimer = window.setInterval(() => {
+    if (!ambient) return
+    chordIdx = (chordIdx + 1) % PROG.length
+    const ch = PROG[chordIdx].pad
+    const t = c.currentTime
+    ambient.pad.forEach((v, i) => {
+      v.osc.frequency.exponentialRampToValueAtTime(ch[i], t + 2.5)
+      v.osc2.frequency.exponentialRampToValueAtTime(ch[i], t + 2.5)
+    })
+  }, 8000)
+
+  // gentle plucked arpeggio — the "music-box" melody over the pad
+  const arpTimer = window.setInterval(() => {
+    if (!ambient) return
+    const t = c.currentTime
+    const notes = PROG[chordIdx].arp
+    const f = notes[arpIdx % notes.length]
+    arpIdx += 1
+    const osc = c.createOscillator()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(f, t)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.04) // soft attack
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5) // slow decay
+    osc.connect(g)
+    g.connect(filter)
+    osc.start(t)
+    osc.stop(t + 1.6)
+  }, 1350)
+
+  ambient = { master, filter, pad, chordTimer, arpTimer }
+}
+
+/** Fade out + tear down the ambient music. */
+export function stopAmbient(): void {
+  const c = getCtx()
+  if (!c || !ambient) return
+  const a = ambient
+  ambient = null
+  window.clearInterval(a.chordTimer)
+  window.clearInterval(a.arpTimer)
+  const now = c.currentTime
+  a.master.gain.cancelScheduledValues(now)
+  a.master.gain.setTargetAtTime(0.0001, now, 0.35) // smooth fade from current level
+  const stopAt = now + 1.5
+  a.pad.forEach((v) => {
+    v.osc.stop(stopAt)
+    v.osc2.stop(stopAt)
+  })
+}

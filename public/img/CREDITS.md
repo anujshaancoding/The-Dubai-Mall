@@ -22,4 +22,20 @@ license and add per-author attribution before any production/commercial use.**
 | dino.jpg | File:Dubai Dino.jpg |
 | fountain1.jpg | File:The Dubai Fountain (1).jpg |
 
+## High-resolution interior set (added for the gallery + backdrops)
+
+Downsized to 3200 px (long edge) and recompressed for the web; the unmodified
+originals (4320–5041 px) remain at the source pages. Attribution required.
+
+| Local file | Source (File: on Commons) | Author | License |
+| --- | --- | --- | --- |
+| atrium-dome.jpg | Dubai - Dubai Mall - دبي مول - panoramio.jpg | giggel | CC BY 3.0 |
+| concourse.jpg | Dubai - Dubai Mall - دبي مول - panoramio (1).jpg | giggel | CC BY 3.0 |
+| fashion-avenue-lv.jpg | Dubai Mall, 2013 (Ank Kumar) 04.jpg | Ank Kumar | CC BY-SA 4.0 |
+| fashion-avenue-prada.jpg | Dubai Mall, 2013 (Ank Kumar) 05.jpg | Ank Kumar | CC BY-SA 4.0 |
+| dino-atrium.jpg | Dubai Mall (16260191286).jpg | Laika ac (UK) | CC BY-SA 2.0 |
+| waterfall-atrium.jpg | Water Fountain at The Dubai Mall (Ank Kumar, Infosys) 05.jpg | Ank Kumar | CC BY-SA 4.0 |
+
+CC BY-SA files require attribution + share-alike; CC BY files require attribution.
+
 Source each at: https://commons.wikimedia.org/wiki/File:<file name>
