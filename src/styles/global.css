@@ -1,0 +1,252 @@
+@import './theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    height: 100%;
+    /* A deck is not a webpage: the page itself never scrolls. Each route fills
+       the viewport and any genuinely long sub-deck (a module) scrolls inside its
+       own container. This is what kills the "little scroll" on the deck. */
+    overflow: hidden;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background: rgb(var(--c-ink));
+    color: rgb(var(--c-text));
+    font-family: var(--font-sans);
+    font-size: var(--t-body);
+    line-height: 1.55;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 0.96;
+    letter-spacing: -0.025em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgb(var(--c-gold));
+    color: rgb(var(--c-ink));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-gold));
+    outline-offset: 3px;
+  }
+
+  /* No visible scrollbar anywhere — the deck is chrome-less. Modules still scroll
+     inside their own container (by wheel / drag / keys), just without the bar. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--t-eyebrow);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgb(var(--c-gold));
+  }
+
+  .stage {
+    max-width: var(--stage-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Grain + vignette overlays for cinematic depth. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .vignette::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Giant cover wordmark used as an SVG knockout mask — the film shows through
+     the letters (see Cover). Sized to fill, capped by viewport height. */
+  .cover-word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: min(19vw, 21vh);
+    letter-spacing: -0.02em;
+  }
+  /* Keeps text legible over photography without a heavy slab behind it. */
+  .legible {
+    text-shadow: 0 1px 28px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.55);
+  }
+  /* Use dvh where available so mobile browser chrome doesn't clip full-screen panels. */
+  .h-screen-d {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .min-h-screen-d {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+/* Audience constellation effects */
+@keyframes aud-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.1;
+    transform: scale(1.12);
+  }
+}
+.aud-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aud-pulse 2.4s ease-in-out infinite;
+}
+@keyframes aud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.aud-rotate {
+  animation: aud-spin 90s linear infinite;
+}
+
+/* START "ignition" — a yellow light appears every ~2.6s and laps the full pill
+   edge once, a soft glow trailing it, then rests. The arrow darts in sync. The
+   reduced-motion guard below freezes it to its invisible base state. */
+@property --deck-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.start-glow {
+  position: relative;
+}
+.start-glow::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  padding: 1.5px; /* ring thickness */
+  background: conic-gradient(
+    from var(--deck-angle),
+    transparent 0deg 12deg,
+    rgba(255, 210, 77, 0) 16deg,
+    #ffd24d 26deg,
+    #fff3c0 30deg, /* hot core */
+    #ffd24d 34deg,
+    rgba(255, 210, 77, 0) 44deg,
+    transparent 48deg 360deg
+  );
+  /* paint only the ring (border), knocking out the fill */
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 3px #ffd24d) drop-shadow(0 0 8px rgba(255, 200, 70, 0.6));
+  opacity: 0;
+  pointer-events: none;
+  /* linear = constant velocity, so the lap glides smoothly with no fast burst */
+  animation: start-orbit 5s linear infinite;
+}
+@keyframes start-orbit {
+  0% {
+    --deck-angle: 0deg;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  76% {
+    --deck-angle: 360deg;
+    opacity: 1;
+  }
+  84% {
+    --deck-angle: 360deg;
+    opacity: 0;
+  }
+  100% {
+    --deck-angle: 360deg;
+    opacity: 0;
+  }
+}
+
+/* the arrow gives a small "go" dart as the light completes its lap */
+.start-arrow {
+  display: inline-block;
+  animation: start-arrow 5s ease-in-out infinite;
+}
+@keyframes start-arrow {
+  0%,
+  62% {
+    transform: translateX(0);
+  }
+  76% {
+    transform: translateX(5px);
+  }
+  88%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Honour the user's system preference. Every motion component also reads this
+   via JS (useReducedMotion) so the deck resolves to static states. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

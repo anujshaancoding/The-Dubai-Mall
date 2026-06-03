@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="The Dubai Mall">
+  <rect width="100" height="100" rx="22" fill="#0B0C0E"/>
+  <!-- champagne-gold diamond monogram -->
+  <path d="M50 17 L83 50 L50 83 L17 50 Z" fill="none" stroke="#C9A86A" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M50 37 L63 50 L50 63 L37 50 Z" fill="#C9A86A"/>
+</svg>
