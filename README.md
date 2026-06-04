@@ -155,28 +155,6 @@ player chrome and no runtime dependency on an embed. The source clip and its
 - **One motion language** — three signature eases (luxe / power / glide) defined
   once in [tokens.ts](src/design/tokens.ts) and reused everywhere.
 
-## ✦ AI tools used
-
-This project was **built with AI in the loop, not just decorated by it.**
-
-- **Claude / Claude Code (Anthropic)** — the primary build assistant: scaffolding
-  React components, designing the typed `PropertyContent` schema, drafting the
-  motion choreography and sales copy, and synthesising the conversion research and
-  headline data. Authored and reviewed line-by-line, not vibe-shipped.
-- **Generative image pipeline (specced, tool-agnostic)** — a full art-direction
-  brief plus ten ready-to-paste prompts live in
-  [docs/AI-PROMPT-SHEET.md](docs/AI-PROMPT-SHEET.md) for Midjourney / Flux /
-  Ideogram / SDXL / DALL·E 3, targeting the highest-value slots first: the four
-  hypothetical brand *activations* you cannot photograph.
-- **Provenance tracked in code** — every visual is a typed `MediaAsset` with an
-  `origin` (`official` · `ai-generated` · `stock` · `placeholder`); grep `origin:`
-  to audit it. Full manifest in [docs/AI-USAGE.md](docs/AI-USAGE.md).
-
-**Honest current state:** shipped imagery is **licensed Wikimedia Commons
-photography** of the real property ([public/img/CREDITS.md](public/img/CREDITS.md)),
-used as a high-quality stopgap; the cover film is the official Emaar clip. AI
-renders are the documented next step (the pipeline above), not yet wired in.
-
 The page-turn sound on slide changes is "Page Turn" by Mark DiAngelo
 ([SoundBible](https://soundbible.com/2066-Page-Turn.html), **CC BY 3.0**) — see
 [public/audio/CREDITS.md](public/audio/CREDITS.md); all other UI sounds are
